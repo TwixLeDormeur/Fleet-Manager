@@ -1,0 +1,506 @@
+﻿<!-- ============================================================
+     View/MainWindow.xaml - Fenêtre principale Fleet Manager
+     Projet : Fleet Manager - BTS SIO SLAM
+     Description : Gestion du parc automobile
+     ============================================================ -->
+
+<Window x:Class="WpfApp1.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:WpfApp1.ViewModels"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        mc:Ignorable="d"
+        Title="Fleet Manager - Gestion du Parc Automobile" 
+        Height="800" Width="1200"
+        WindowStartupLocation="CenterScreen"
+        Background="#f0f2f5">
+
+    <Window.DataContext>
+        <vm:VehiculeViewModel/>
+    </Window.DataContext>
+
+    <!-- ==================== RESSOURCES LOCALES ==================== -->
+    <Window.Resources>
+        <!-- Palette de couleurs -->
+        <SolidColorBrush x:Key="PrimaryColor" Color="#3498db"/>
+        <SolidColorBrush x:Key="PrimaryDarkColor" Color="#2980b9"/>
+        <SolidColorBrush x:Key="SuccessColor" Color="#27ae60"/>
+        <SolidColorBrush x:Key="SuccessDarkColor" Color="#219a52"/>
+        <SolidColorBrush x:Key="WarningColor" Color="#f39c12"/>
+        <SolidColorBrush x:Key="WarningDarkColor" Color="#d68910"/>
+        <SolidColorBrush x:Key="DangerColor" Color="#e74c3c"/>
+        <SolidColorBrush x:Key="DangerDarkColor" Color="#c0392b"/>
+        <SolidColorBrush x:Key="InfoColor" Color="#17a2b8"/>
+        <SolidColorBrush x:Key="InfoDarkColor" Color="#138496"/>
+        <SolidColorBrush x:Key="TextColor" Color="#2c3e50"/>
+        <SolidColorBrush x:Key="TextLightColor" Color="#7f8c8d"/>
+        <SolidColorBrush x:Key="BackgroundColor" Color="#f8f9fa"/>
+        <SolidColorBrush x:Key="CardColor" Color="#ffffff"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#e0e0e0"/>
+
+        <!-- Style TextBox moderne -->
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource PrimaryColor}"/>
+                                <Setter TargetName="border" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#bdc3c7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Style ComboBox moderne -->
+        <Style x:Key="ModernComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- Style DatePicker moderne -->
+        <Style x:Key="ModernDatePicker" TargetType="DatePicker">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- Style bouton moderne -->
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}" 
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="2" Opacity="0.15"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect Color="#000000" BlurRadius="12" ShadowDepth="4" Opacity="0.2"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Style Label -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ==================== EN-TÊTE ==================== -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryColor}" Padding="25,15">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="10" ShadowDepth="2" Opacity="0.2"/>
+            </Border.Effect>
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="🚗" FontSize="28" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="Fleet Manager" FontSize="24" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock Text="Gestion du Parc Automobile" 
+                           FontSize="14" Foreground="#ecf0f1" 
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="👤" FontSize="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CurrentUserName}" FontSize="13" FontWeight="SemiBold" Foreground="White"/>
+                        <TextBlock Text="{Binding CurrentUserRole}" FontSize="11" Foreground="#bdc3c7"/>
+                    </StackPanel>
+                    <!-- Badge Super Admin -->
+                    <Border Background="#27ae60" CornerRadius="4" Padding="8,4" Margin="15,0,0,0"
+                            Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="SUPER ADMIN" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                    <!-- Bouton Changer de compte -->
+                    <Button Content="🔄 Changer de compte" 
+                            Command="{Binding SwitchAccountCommand}"
+                            Background="Transparent"
+                            Foreground="White"
+                            BorderBrush="#ecf0f1"
+                            BorderThickness="1"
+                            Padding="12,6"
+                            Margin="20,0,0,0"
+                            Cursor="Hand"
+                            FontSize="12"
+                            FontWeight="SemiBold">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" 
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="6"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#3498db"/>
+                                        <Setter Property="BorderBrush" Value="#2980b9"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <!-- Bouton Déconnexion -->
+                    <Button Content="🚪 Déconnexion" 
+                            Command="{Binding LogoutCommand}"
+                            Background="Transparent"
+                            Foreground="White"
+                            BorderBrush="#ecf0f1"
+                            BorderThickness="1"
+                            Padding="12,6"
+                            Margin="10,0,0,0"
+                            Cursor="Hand"
+                            FontSize="12"
+                            FontWeight="SemiBold">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" 
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="6"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#e74c3c"/>
+                                        <Setter Property="BorderBrush" Value="#c0392b"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ==================== CONTENU PRINCIPAL ==================== -->
+        <Grid Grid.Row="1" Margin="25">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="380"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== LISTE DES VÉHICULES ===== -->
+            <Border Grid.Column="0" Background="{StaticResource CardColor}" CornerRadius="12" Margin="0,0,20,0">
+                <Border.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="15" ShadowDepth="0" Opacity="0.08"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Titre section -->
+                    <Border Grid.Row="0" Background="#f8f9fa" CornerRadius="12,12,0,0" Padding="20,15">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📋" FontSize="20" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="Liste des Véhicules" FontSize="18" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextColor}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- DataGrid -->
+                    <DataGrid Grid.Row="1" 
+                              ItemsSource="{Binding Vehicules}"
+                              SelectedItem="{Binding SelectedVehicule}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              IsReadOnly="True"
+                              Margin="15,10"
+                              Background="Transparent"
+                              RowBackground="#ffffff"
+                              AlternatingRowBackground="#f8f9fa"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#ecf0f1"
+                              ColumnHeaderHeight="45"
+                              RowHeight="42"
+                              FontSize="13"
+                              BorderThickness="0"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              HeadersVisibility="Column">
+
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#f0f2f5"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="FontSize" Value="13"/>
+                                <Setter Property="Padding" Value="12,10"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="Padding" Value="10,8"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#e3f2fd"/>
+                                        <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.CellStyle>
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Immatriculation" Binding="{Binding Immatriculation}" Width="120"/>
+                            <DataGridTextColumn Header="Marque" Binding="{Binding Marque}" Width="100"/>
+                            <DataGridTextColumn Header="Modèle" Binding="{Binding Modele}" Width="100"/>
+                            <DataGridTextColumn Header="Année" Binding="{Binding Annee}" Width="70"/>
+                            <DataGridTextColumn Header="Carburant" Binding="{Binding TypeCarburant}" Width="90"/>
+                            <DataGridTextColumn Header="Acquisition" Binding="{Binding DateAcquisition, StringFormat=dd/MM/yyyy}" Width="100"/>
+                            <DataGridTextColumn Header="Statut" Binding="{Binding Statut}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Barre d'état -->
+                    <Border Grid.Row="2" Background="#f8f9fa" CornerRadius="0,0,12,12" Padding="20,12">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Total : " FontSize="13" Foreground="{StaticResource TextLightColor}"/>
+                            <TextBlock Text="{Binding Vehicules.Count}" FontSize="13" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextColor}"/>
+                            <TextBlock Text=" véhicule(s)" FontSize="13" Foreground="{StaticResource TextLightColor}"/>
+                            
+                            <!-- Progress indicator -->
+                            <ProgressBar Width="100" Height="3" Margin="20,0,0,0"
+                                         IsIndeterminate="{Binding IsBusy}"
+                                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
+                                         Foreground="{StaticResource PrimaryColor}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ===== PANNEAU FORMULAIRE ===== -->
+            <Border Grid.Column="1" Background="{StaticResource CardColor}" CornerRadius="12">
+                <Border.Effect>
+                    <DropShadowEffect Color="#000000" BlurRadius="15" ShadowDepth="0" Opacity="0.08"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Titre section -->
+                    <Border Grid.Row="0" Background="#f8f9fa" CornerRadius="12,12,0,0" Padding="20,15">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="✏️" FontSize="20" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="Détails du Véhicule" FontSize="18" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextColor}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Formulaire -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20,15">
+                        <StackPanel>
+                            <!-- Immatriculation -->
+                            <TextBlock Text="🚘 Immatriculation" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding SelectedVehicule.Immatriculation, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBox}" Margin="0,0,0,15"/>
+
+                            <!-- Marque -->
+                            <TextBlock Text="🏭 Marque" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding SelectedVehicule.Marque, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBox}" Margin="0,0,0,15"/>
+
+                            <!-- Modèle -->
+                            <TextBlock Text="📝 Modèle" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding SelectedVehicule.Modele, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBox}" Margin="0,0,0,15"/>
+
+                            <!-- Année -->
+                            <TextBlock Text="📅 Année" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding SelectedVehicule.Annee, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBox}" Margin="0,0,0,15"/>
+
+                            <!-- Carburant -->
+                            <TextBlock Text="⛽ Type de carburant" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox SelectedItem="{Binding SelectedVehicule.TypeCarburant, Mode=TwoWay}"
+                                      Style="{StaticResource ModernComboBox}" Margin="0,0,0,15" Height="40">
+                                <sys:String>essence</sys:String>
+                                <sys:String>diesel</sys:String>
+                                <sys:String>électrique</sys:String>
+                                <sys:String>hybride</sys:String>
+                            </ComboBox>
+
+                            <!-- Date acquisition -->
+                            <TextBlock Text="🗓️ Date d'acquisition" Style="{StaticResource FieldLabel}"/>
+                            <DatePicker SelectedDate="{Binding SelectedVehicule.DateAcquisition}"
+                                        Style="{StaticResource ModernDatePicker}" Margin="0,0,0,15" Height="40"/>
+
+                            <!-- Statut -->
+                            <TextBlock Text="📊 Statut" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox SelectedItem="{Binding SelectedVehicule.Statut, Mode=TwoWay}"
+                                      Style="{StaticResource ModernComboBox}" Margin="0,0,0,15" Height="40">
+                                <sys:String>actif</sys:String>
+                                <sys:String>en maintenance</sys:String>
+                                <sys:String>hors service</sys:String>
+                            </ComboBox>
+
+                            <!-- Message d'erreur -->
+                            <Border Background="#fdf2f2" CornerRadius="8" Padding="15,12" Margin="0,10,0,0"
+                                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                                <TextBlock Text="{Binding ErrorMessage}" 
+                                           Foreground="{StaticResource DangerColor}" 
+                                           FontSize="13" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Boutons d'action -->
+                    <Border Grid.Row="2" Background="#f8f9fa" CornerRadius="0,0,12,12" Padding="20,15">
+                        <StackPanel>
+                            <!-- Boutons CRUD (visibles uniquement pour les admins) -->
+                            <Grid Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="0" Content="➕ Ajouter" 
+                                        Command="{Binding AddCommand}"
+                                        Background="{StaticResource SuccessColor}"
+                                        Style="{StaticResource ModernButton}"
+                                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                        Margin="0,0,5,0"/>
+
+                                <Button Grid.Column="1" Content="✏️ Modifier" 
+                                        Command="{Binding UpdateCommand}"
+                                        Background="{StaticResource WarningColor}"
+                                        Style="{StaticResource ModernButton}"
+                                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                        Margin="5,0"/>
+
+                                <Button Grid.Column="2" Content="🗑️ Suppr." 
+                                        Command="{Binding DeleteCommand}"
+                                        Background="{StaticResource DangerColor}"
+                                        Style="{StaticResource ModernButton}"
+                                        IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                        Margin="5,0,0,0"/>
+                            </Grid>
+
+                            <!-- Bouton Créer un utilisateur (visible uniquement pour les admins) -->
+                            <Button Content="👤 Créer un utilisateur" 
+                                    Command="{Binding OpenCreateUserCommand}"
+                                    Background="#8e44ad"
+                                    Style="{StaticResource ModernButton}"
+                                    Margin="0,15,0,0"
+                                    FontSize="15"
+                                    Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}"/>
+
+                            <!-- Message pour les utilisateurs Standard (masqué pour les admins) -->
+                            <Border Background="#fff3cd" CornerRadius="8" Padding="15,12">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsAdmin}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🔒" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Mode lecture seule (utilisateur Standard)" 
+                                               FontSize="13" Foreground="#856404" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Bouton Tableau de bord (accessible à tous) -->
+                            <Button Content="📊 Tableau de bord" 
+                                    Command="{Binding OpenDashboardCommand}"
+                                    Background="{StaticResource PrimaryColor}"
+                                    Style="{StaticResource ModernButton}"
+                                    Margin="0,15,0,0"
+                                    FontSize="15"/>
+
+                            <!-- Bouton Rapports (accessible à tous) -->
+                            <Button Content="📈 Rapports" 
+                                    Command="{Binding OpenReportsCommand}"
+                                    Background="#9b59b6"
+                                    Style="{StaticResource ModernButton}"
+                                    Margin="0,10,0,0"
+                                    FontSize="15"/>
+
+                            <!-- Bouton Suivi Carburant (accessible à tous) -->
+                            <Button Content="⛽ Suivi Carburant" 
+                                    Command="{Binding OpenCarburantCommand}"
+                                    Background="{StaticResource InfoColor}"
+                                    Style="{StaticResource ModernButton}"
+                                    Margin="0,10,0,0"
+                                    FontSize="15"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

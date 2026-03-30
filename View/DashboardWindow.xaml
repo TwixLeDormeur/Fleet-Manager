@@ -1,0 +1,300 @@
+<!-- ============================================================
+     View/DashboardWindow.xaml - Tableau de bord Fleet Manager
+     Projet : Fleet Manager - BTS SIO SLAM
+     Description : Vue d'ensemble avec indicateurs clés et statistiques
+     ============================================================ -->
+
+<Window x:Class="WpfApp1.DashboardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:WpfApp1.ViewModels"
+        Title="Fleet Manager - Tableau de bord" 
+        Height="850" Width="1400"
+        WindowStartupLocation="CenterScreen"
+        Background="#f0f2f5">
+
+    <!-- DataContext défini dans le code-behind pour éviter les erreurs de compilation XAML -->
+
+    <Window.Resources>
+        <!-- Palette de couleurs -->
+        <SolidColorBrush x:Key="PrimaryColor" Color="#3498db"/>
+        <SolidColorBrush x:Key="SuccessColor" Color="#27ae60"/>
+        <SolidColorBrush x:Key="WarningColor" Color="#f39c12"/>
+        <SolidColorBrush x:Key="DangerColor" Color="#e74c3c"/>
+        <SolidColorBrush x:Key="InfoColor" Color="#17a2b8"/>
+        <SolidColorBrush x:Key="CardColor" Color="#ffffff"/>
+        <SolidColorBrush x:Key="TextColor" Color="#2c3e50"/>
+        <SolidColorBrush x:Key="TextLightColor" Color="#7f8c8d"/>
+    </Window.Resources>
+
+    <Grid Margin="25">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryColor}" 
+                CornerRadius="12" Padding="25,20" Margin="0,0,0,25">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="10" ShadowDepth="2" Opacity="0.2"/>
+            </Border.Effect>
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="📊" FontSize="32" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Tableau de bord" FontSize="28" FontWeight="Bold" 
+                                   Foreground="White"/>
+                        <TextBlock Text="Vue d'ensemble du parc automobile" FontSize="14" 
+                                   Foreground="#ecf0f1" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <Button Content="🔄 Actualiser" Command="{Binding RefreshCommand}"
+                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Background="White" Foreground="{StaticResource PrimaryColor}"
+                        FontWeight="SemiBold" Padding="20,10" Cursor="Hand"
+                        BorderThickness="0">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                            <Border x:Name="border" Background="{TemplateBinding Background}" 
+                                    CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="border" Property="Background" Value="#ecf0f1"/>
+                                </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Button.Style>
+            </Button>
+            </Grid>
+        </Border>
+
+        <!-- Contenu principal -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Indicateurs clés - Véhicules -->
+                <TextBlock Text="🚗 État du parc" FontSize="20" FontWeight="Bold" 
+                           Foreground="{StaticResource TextColor}" Margin="0,0,0,15"/>
+                
+                <Grid Margin="0,0,0,30">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Total véhicules -->
+                    <Border Grid.Column="0" Background="{StaticResource CardColor}" 
+                            CornerRadius="12" Padding="25" Margin="0,0,10,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="0" Opacity="0.08"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="📋 TOTAL VÉHICULES" FontSize="11" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextLightColor}" Margin="0,0,0,10"/>
+                            <TextBlock Text="{Binding TotalVehicules}" FontSize="36" FontWeight="Bold" 
+                                       Foreground="{StaticResource PrimaryColor}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Véhicules actifs -->
+                    <Border Grid.Column="1" Background="{StaticResource CardColor}" 
+                            CornerRadius="12" Padding="25" Margin="5,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="0" Opacity="0.08"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="✅ ACTIFS" FontSize="11" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextLightColor}" Margin="0,0,0,10"/>
+                            <TextBlock Text="{Binding VehiculesActifs}" FontSize="36" FontWeight="Bold" 
+                                       Foreground="{StaticResource SuccessColor}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- En maintenance -->
+                    <Border Grid.Column="2" Background="{StaticResource CardColor}" 
+                            CornerRadius="12" Padding="25" Margin="5,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="0" Opacity="0.08"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="🔧 EN MAINTENANCE" FontSize="11" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextLightColor}" Margin="0,0,0,10"/>
+                            <TextBlock Text="{Binding VehiculesEnMaintenance}" FontSize="36" FontWeight="Bold" 
+                                       Foreground="{StaticResource WarningColor}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Hors service -->
+                    <Border Grid.Column="3" Background="{StaticResource CardColor}" 
+                            CornerRadius="12" Padding="25" Margin="10,0,0,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="0" Opacity="0.08"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="❌ HORS SERVICE" FontSize="11" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextLightColor}" Margin="0,0,0,10"/>
+                            <TextBlock Text="{Binding VehiculesHorsService}" FontSize="36" FontWeight="Bold" 
+                                       Foreground="{StaticResource DangerColor}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Indicateurs clés - Carburant -->
+                <TextBlock Text="⛽ Statistiques carburant" FontSize="20" FontWeight="Bold" 
+                           Foreground="{StaticResource TextColor}" Margin="0,0,0,15"/>
+
+                <Grid Margin="0,0,0,30">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Coût total -->
+                    <Border Grid.Column="0" Background="{StaticResource CardColor}" 
+                            CornerRadius="12" Padding="25" Margin="0,0,10,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="0" Opacity="0.08"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="💰 COÛT TOTAL" FontSize="11" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextLightColor}" Margin="0,0,0,10"/>
+                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource DangerColor}">
+                                <Run Text="{Binding CoutTotalCarburant, StringFormat={}{0:N2}}"/>
+                                <Run Text=" €" FontSize="20"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Coût du mois -->
+                    <Border Grid.Column="1" Background="{StaticResource CardColor}" 
+                            CornerRadius="12" Padding="25" Margin="5,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="0" Opacity="0.08"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="📅 CE MOIS" FontSize="11" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextLightColor}" Margin="0,0,0,10"/>
+                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource WarningColor}">
+                                <Run Text="{Binding CoutCarburantMois, StringFormat={}{0:N2}}"/>
+                                <Run Text=" €" FontSize="20"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Consommation moyenne -->
+                    <Border Grid.Column="2" Background="{StaticResource CardColor}" 
+                            CornerRadius="12" Padding="25" Margin="5,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="0" Opacity="0.08"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="📊 CONSOMMATION MOYENNE" FontSize="11" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextLightColor}" Margin="0,0,0,10"/>
+                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource InfoColor}">
+                                <Run Text="{Binding ConsommationMoyenneGlobale, StringFormat={}{0:F2}}"/>
+                                <Run Text=" L/100km" FontSize="20"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Total litres -->
+                    <Border Grid.Column="3" Background="{StaticResource CardColor}" 
+                            CornerRadius="12" Padding="25" Margin="10,0,0,0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="0" Opacity="0.08"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="⛽ TOTAL LITRES" FontSize="11" FontWeight="SemiBold" 
+                                       Foreground="{StaticResource TextLightColor}" Margin="0,0,0,10"/>
+                            <TextBlock FontSize="28" FontWeight="Bold" Foreground="{StaticResource SuccessColor}">
+                                <Run Text="{Binding TotalLitres, StringFormat={}{0:N1}}"/>
+                                <Run Text=" L" FontSize="20"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Derniers pleins -->
+                <TextBlock Text="📋 Derniers pleins effectués" FontSize="20" FontWeight="Bold" 
+                           Foreground="{StaticResource TextColor}" Margin="0,0,0,15"/>
+
+                <Border Background="{StaticResource CardColor}" CornerRadius="12" Padding="0">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#000000" BlurRadius="8" ShadowDepth="0" Opacity="0.08"/>
+                    </Border.Effect>
+                    <DataGrid ItemsSource="{Binding DerniersPleins}" 
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#e0e0e0"
+                              RowBackground="White"
+                              AlternatingRowBackground="#f8f9fa"
+                              BorderThickness="0"
+                              FontSize="14">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#f8f9fa"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Padding" Value="15,12"/>
+                                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                <Setter Property="BorderBrush" Value="#e0e0e0"/>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="📅 Date" 
+                                                Binding="{Binding DatePlein, StringFormat=dd/MM/yyyy}" 
+                                                Width="120"/>
+                            <DataGridTextColumn Header="🚗 ID Véhicule" 
+                                                Binding="{Binding idVehicule}" 
+                                                Width="100"/>
+                            <DataGridTextColumn Header="🛣️ Kilométrage" 
+                                                Binding="{Binding Kilometrage, StringFormat=N0}" 
+                                                Width="130"/>
+                            <DataGridTextColumn Header="⛽ Litres" 
+                                                Binding="{Binding QuantiteLitres, StringFormat=F2}" 
+                                                Width="100"/>
+                            <DataGridTextColumn Header="💵 Prix total" 
+                                                Binding="{Binding PrixTotal, StringFormat=C2}" 
+                                                Width="120"/>
+                            <DataGridTextColumn Header="💲 €/L" 
+                                                Binding="{Binding PrixAuLitre, StringFormat=F3}" 
+                                                Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+
+                <!-- Message d'erreur -->
+                <TextBlock Text="{Binding ErrorMessage}" 
+                           Foreground="{StaticResource DangerColor}" 
+                           FontWeight="SemiBold" 
+                           FontSize="14"
+                           TextWrapping="Wrap"
+                           Margin="0,20,0,0"
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisibilityConverter}}"/>
+
+                <!-- ProgressBar -->
+                <ProgressBar Height="4" Width="200"
+                             IsIndeterminate="{Binding IsBusy}"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
+                             Margin="0,20,0,0"
+                             HorizontalAlignment="Center"
+                             Foreground="{StaticResource PrimaryColor}"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
+
